@@ -1,9 +1,9 @@
 #pragma once
 #include <QMainWindow>
 #include <QFileDialog>
-#include "../controller/controller.h"    // Контроллер
-#include "opengl_widget/opengl_widget.h" // Виджет OpenGL
-#include "control_panel.h" //Новое окно
+#include "../controller/controller.h"
+#include "opengl_widget/opengl_widget.h"
+#include "control_panel.h"
 
 namespace s21
 {
@@ -16,12 +16,15 @@ namespace s21
     ~MainWindow() override = default;
 
   private slots:
-    void OpenFile(); // Слот для открытия файла
+    void OpenFile();
+    void HandleTranslation(float x, float y, float z);
+    void HandleRotation(float x, float y, float z);
+    void HandleScale(float factor);
 
   private:
-    Controller controller_;       // Экземпляр контроллера
-    OpenGLWidget *opengl_widget_; // Виджет для отображения 3D
+    void CreateUI();
+    Controller controller_;       
+    OpenGLWidget *opengl_widget_; 
     ControlPanel *control_panel_;
-    void CreateUI(); // Инициализация интерфейса
   };
 } // namespace s21
