@@ -4,6 +4,9 @@
 #include <QGroupBox>
 #include <QSignalBlocker>
 #include <QHBoxLayout>
+#include <QKeyEvent>
+#include <QStyle>
+#include <cmath>
 
 namespace s21 {
 
@@ -25,6 +28,16 @@ ControlPanel::ControlPanel(QWidget *parent) : QWidget(parent) {
     info_group->setLayout(info_layout);
     main_layout->addWidget(info_group);
     
+    // Кнопка сброса
+    QHBoxLayout *buttons_layout = new QHBoxLayout;
+    reset_btn_ = new QPushButton("Reset");
+    
+    buttons_layout->addWidget(reset_btn_);
+    main_layout->addLayout(buttons_layout);
+    
+    // Соединяем кнопку сброса
+    connect(reset_btn_, &QPushButton::clicked, this, &ControlPanel::ResetUI);
+    
     // Группа перемещения
     QGroupBox *translate_group = new QGroupBox("Translation");
     QFormLayout *translate_layout = new QFormLayout;
@@ -43,9 +56,6 @@ ControlPanel::ControlPanel(QWidget *parent) : QWidget(parent) {
     translate_layout->addRow("X:", CreateAxisLayout(translate_x_));
     translate_layout->addRow("Y:", CreateAxisLayout(translate_y_));
     translate_layout->addRow("Z:", CreateAxisLayout(translate_z_));
-    
-    apply_translate_ = new QPushButton("Apply Translation");
-    translate_layout->addWidget(apply_translate_);
     
     translate_group->setLayout(translate_layout);
     main_layout->addWidget(translate_group);
@@ -66,9 +76,6 @@ ControlPanel::ControlPanel(QWidget *parent) : QWidget(parent) {
     rotate_layout->addRow("Y-Axis:", CreateAxisLayout(rotate_y_));
     rotate_layout->addRow("Z-Axis:", CreateAxisLayout(rotate_z_));
     
-    apply_rotate_ = new QPushButton("Apply Rotation");
-    rotate_layout->addWidget(apply_rotate_);
-    
     rotate_group->setLayout(rotate_layout);
     main_layout->addWidget(rotate_group);
     
@@ -78,29 +85,22 @@ ControlPanel::ControlPanel(QWidget *parent) : QWidget(parent) {
     
     scale_ = CreateAxisControl(0.1, 5.0, 0.01);
     scale_.spinbox->setValue(1.0);
-    scale_.slider->setValue(100);  // 100% = 1.0
+    scale_.slider->setValue(0);  // Начальное положение
     
     ConnectAxisSignals(scale_);
     
     scale_layout->addRow("Scale Factor:", CreateAxisLayout(scale_));
     
-    apply_scale_ = new QPushButton("Apply Scale");
-    scale_layout->addWidget(apply_scale_);
-    
     scale_group->setLayout(scale_layout);
     main_layout->addWidget(scale_group);
-    
-    // Соединяем кнопки
-    connect(apply_translate_, &QPushButton::clicked, this, &ControlPanel::OnTranslate);
-    connect(apply_rotate_, &QPushButton::clicked, this, &ControlPanel::OnRotate);
-    connect(apply_scale_, &QPushButton::clicked, this, &ControlPanel::OnScale);
 }
 
 ControlPanel::AxisControl ControlPanel::CreateAxisControl(double min, double max, double step) {
     AxisControl control;
     
-    control.slider = new QSlider(Qt::Horizontal);
-    control.slider->setRange(0, 200);  // 0-200% для преобразования
+    control.slider = new RelativeSlider;
+    control.slider->setRange(-1000, 1000);
+    control.slider->setValue(0);
     
     control.spinbox = new QDoubleSpinBox;
     control.spinbox->setRange(min, max);
@@ -110,7 +110,7 @@ ControlPanel::AxisControl ControlPanel::CreateAxisControl(double min, double max
     return control;
 }
 
-QWidget* ControlPanel::CreateAxisLayout(const AxisControl& control) {
+QWidget* ControlPanel::CreateAxisLayout(AxisControl& control) {
     QWidget *container = new QWidget;
     QHBoxLayout *layout = new QHBoxLayout(container);
     layout->setContentsMargins(0, 0, 0, 0);
@@ -120,23 +120,76 @@ QWidget* ControlPanel::CreateAxisLayout(const AxisControl& control) {
 }
 
 void ControlPanel::ConnectAxisSignals(AxisControl& control) {
-    // Связь: ползунок -> спинбокс
-    connect(control.slider, &QSlider::valueChanged, [=, &control](int value) {
-        QSignalBlocker blocker(control.spinbox);
-        double min = control.spinbox->minimum();
-        double max = control.spinbox->maximum();
-        double new_value = min + (max - min) * (value / 200.0);
-        control.spinbox->setValue(new_value);
+    // Сохраняем начальное значение при изменении спинбокса
+    connect(control.spinbox, QOverload<double>::of(&QDoubleSpinBox::valueChanged),
+            [&control](double value) {
+        control.base_value = value;
     });
     
-    // Связь: спинбокс -> ползунок
-    connect(control.spinbox, QOverload<double>::of(&QDoubleSpinBox::valueChanged), 
-            [=, &control](double value) {
-        QSignalBlocker blocker(control.slider);
+    // Обработка относительных изменений ползунка
+    connect(control.slider, &RelativeSlider::relativeValueChanged,
+            [this, &control](int delta) {
+        // Преобразование дельты в изменение значения
         double min = control.spinbox->minimum();
         double max = control.spinbox->maximum();
-        int slider_value = static_cast<int>(200 * (value - min) / (max - min));
-        control.slider->setValue(slider_value);
+        double range = max - min;
+        
+        // Масштабируем дельту к диапазону значений
+        double delta_value = delta * range / 2000.0;
+        
+        // Рассчитываем новое значение
+        double new_value = control.base_value + delta_value;
+        
+        // Ограничиваем диапазоном
+        new_value = std::clamp(new_value, min, max);
+        
+        // Устанавливаем новое значение
+        QSignalBlocker blocker(control.spinbox);
+        control.spinbox->setValue(new_value);
+        
+        // Обновляем базовое значение
+        control.base_value = new_value;
+        
+        // Мгновенное применение для этой оси
+        if (&control == &translate_x_) {
+            emit TranslationChanged(
+                new_value,
+                translate_y_.spinbox->value(),
+                translate_z_.spinbox->value()
+            );
+        } else if (&control == &translate_y_) {
+            emit TranslationChanged(
+                translate_x_.spinbox->value(),
+                new_value,
+                translate_z_.spinbox->value()
+            );
+        } else if (&control == &translate_z_) {
+            emit TranslationChanged(
+                translate_x_.spinbox->value(),
+                translate_y_.spinbox->value(),
+                new_value
+            );
+        } else if (&control == &rotate_x_) {
+            emit RotationChanged(
+                new_value,
+                rotate_y_.spinbox->value(),
+                rotate_z_.spinbox->value()
+            );
+        } else if (&control == &rotate_y_) {
+            emit RotationChanged(
+                rotate_x_.spinbox->value(),
+                new_value,
+                rotate_z_.spinbox->value()
+            );
+        } else if (&control == &rotate_z_) {
+            emit RotationChanged(
+                rotate_x_.spinbox->value(),
+                rotate_y_.spinbox->value(),
+                new_value
+            );
+        } else if (&control == &scale_) {
+            emit ScaleChanged(new_value);
+        }
     });
 }
 
@@ -146,24 +199,40 @@ void ControlPanel::UpdateModelInfo(const QString& filename, size_t vertices, siz
     edges_label_->setText(QString::number(edges));
 }
 
-void ControlPanel::OnTranslate() {
-    emit TranslationChanged(
-        translate_x_.spinbox->value(),
-        translate_y_.spinbox->value(),
-        translate_z_.spinbox->value()
-    );
-}
-
-void ControlPanel::OnRotate() {
-    emit RotationChanged(
-        rotate_x_.spinbox->value(),
-        rotate_y_.spinbox->value(),
-        rotate_z_.spinbox->value()
-    );
-}
-
-void ControlPanel::OnScale() {
-    emit ScaleChanged(scale_.spinbox->value());
+void ControlPanel::ResetUI() {
+    // Сброс значений в UI
+    translate_x_.spinbox->setValue(0.0);
+    translate_y_.spinbox->setValue(0.0);
+    translate_z_.spinbox->setValue(0.0);
+    
+    rotate_x_.spinbox->setValue(0.0);
+    rotate_y_.spinbox->setValue(0.0);
+    rotate_z_.spinbox->setValue(0.0);
+    
+    scale_.spinbox->setValue(1.0);
+    
+    // Сброс ползунков
+    translate_x_.slider->setValue(0);
+    translate_y_.slider->setValue(0);
+    translate_z_.slider->setValue(0);
+    
+    rotate_x_.slider->setValue(0);
+    rotate_y_.slider->setValue(0);
+    rotate_z_.slider->setValue(0);
+    
+    scale_.slider->setValue(0);
+    
+    // Обновление базовых значений
+    translate_x_.base_value = 0.0;
+    translate_y_.base_value = 0.0;
+    translate_z_.base_value = 0.0;
+    rotate_x_.base_value = 0.0;
+    rotate_y_.base_value = 0.0;
+    rotate_z_.base_value = 0.0;
+    scale_.base_value = 1.0;
+    
+    // Отправляем сигнал сброса
+    emit ResetTransformations();
 }
 
 } // namespace s21

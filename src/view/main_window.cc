@@ -39,6 +39,8 @@ void MainWindow::CreateUI() {
             this, &MainWindow::HandleRotation);
     connect(control_panel_, &ControlPanel::ScaleChanged,
             this, &MainWindow::HandleScale);
+    connect(control_panel_, &ControlPanel::ResetTransformations,
+            this, &MainWindow::HandleResetTransformations);
 }
 
 void MainWindow::OpenFile() {
@@ -88,6 +90,12 @@ void MainWindow::HandleScale(float factor) {
     statusBar()->showMessage(
         QString("Scale applied: %1%").arg(factor * 100)
     );
+}
+
+void MainWindow::HandleResetTransformations() {
+    controller_.ResetTransformations();
+    opengl_widget_->update();
+    statusBar()->showMessage("Transformations reset");
 }
 
 }  // namespace s21

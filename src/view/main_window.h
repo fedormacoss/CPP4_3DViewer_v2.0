@@ -20,6 +20,7 @@ namespace s21
     void HandleTranslation(float x, float y, float z);
     void HandleRotation(float x, float y, float z);
     void HandleScale(float factor);
+    void HandleResetTransformations();
 
   private:
     void CreateUI();

@@ -21,9 +21,9 @@ namespace s21
             if (type == "v") {  // Обработка вершин
                 float x, y, z;
                 if (iss >> x >> y >> z) {
-                    model->vertices_.push_back(x);
-                    model->vertices_.push_back(y);
-                    model->vertices_.push_back(z);
+                    model->initial_vertices_.push_back(x);
+                    model->initial_vertices_.push_back(y);
+                    model->initial_vertices_.push_back(z);
                 }
             }
             else if (type == "f") {  // Обработка полигонов

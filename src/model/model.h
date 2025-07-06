@@ -18,15 +18,29 @@ public:
     size_t vertex_count() const { return vertices_.size() / 3; }
     size_t edge_count() const { return indices_.size() / 2; }
     
-    void Translate(float x, float y, float z);
-    void Rotate(float x_deg, float y_deg, float z_deg);
-    void Scale(float factor);
+    void SetTranslation(float x, float y, float z);
+    void SetRotation(float x_deg, float y_deg, float z_deg);
+    void SetScale(float factor);
+    void ResetTransformations();
 
     friend class ObjParser;
 
 private:
-    std::vector<float> vertices_;
+    std::vector<float> initial_vertices_; // Исходные вершины из файла
+    std::vector<float> vertices_;         // Трансформированные вершины
     std::vector<unsigned int> indices_;
+    std::string file_path_; 
+
+    // Параметры трансформаций
+    float translate_x_ = 0.0f;
+    float translate_y_ = 0.0f;
+    float translate_z_ = 0.0f;
+    float rotate_x_ = 0.0f;
+    float rotate_y_ = 0.0f;
+    float rotate_z_ = 0.0f;
+    float scale_ = 1.0f;
+
+    void RecalculateVertices(); // Пересчитывает вершины на основе текущих трансформаций
 };
 
 }  // namespace s21
