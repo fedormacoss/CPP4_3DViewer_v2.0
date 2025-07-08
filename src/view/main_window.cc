@@ -17,7 +17,15 @@ MainWindow::MainWindow(QWidget* parent)
     CreateUI();
     resize(1000, 600);
     setWindowTitle("3D Viewer");
+
+    connect(control_panel_, &ControlPanel::ProjectionChanged, this, [this](int index) {
+        opengl_widget_->SetProjectionType(
+            static_cast<OpenGLWidget::ProjectionType>(index));
+    });
+    connect(control_panel_, &ControlPanel::BackgroundColorChanged,
+        opengl_widget_, &OpenGLWidget::SetBackgroundColor);
 }
+
 
 void MainWindow::CreateUI() {
     QSplitter *main_splitter = new QSplitter(Qt::Horizontal, this);
