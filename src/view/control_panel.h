@@ -1,3 +1,5 @@
+#ifndef S21_CONTROL_PANEL_H
+#define S21_CONTROL_PANEL_H
 #pragma once
 
 #include <QWidget>
@@ -22,8 +24,9 @@ protected:
 
 private:
     QComboBox *projection_box_;
-    QPushButton *background_button_;
+    QPushButton *background_button_;  // Кнопка выбора цвета фона
 };
 
 } // namespace s21
-H
+
+#endif // S21_CONTROL_PANEL_H
