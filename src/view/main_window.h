@@ -3,7 +3,7 @@
 #include <QFileDialog>
 #include "../controller/controller.h"    // Контроллер
 #include "opengl_widget/opengl_widget.h" // Виджет OpenGL
-#include "control_panel.h" //Новое окно
+#include "control_panel.h"               //Новое окно
 
 namespace s21
 {
@@ -17,6 +17,10 @@ namespace s21
 
   private slots:
     void OpenFile(); // Слот для открытия файла
+    void HandleTranslation(float x, float y, float z);
+    void HandleRotation(float x, float y, float z);
+    void HandleScale(float factor);
+    void HandleResetTransformations();
 
   private:
     Controller controller_;       // Экземпляр контроллера

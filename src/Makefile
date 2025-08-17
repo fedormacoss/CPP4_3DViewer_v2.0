@@ -10,7 +10,6 @@ MOC_DIR := moc
 
 SRC := \
     main.cc \
-    controller/controller.cc \
     model/model.cc \
     view/main_window.cc \
     view/opengl_widget/opengl_widget.cc \
