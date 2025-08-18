@@ -12,6 +12,7 @@ public:
     
     bool LoadModel(const std::string& path);
     
+    // Убрать дубликаты! Оставить только одну копию этих методов:
     const std::vector<float>& vertices() const { return vertices_; }
     const std::vector<unsigned int>& indices() const { return indices_; }
     size_t vertex_count() const { return vertices_.size() / 3; }
