@@ -15,7 +15,7 @@ protected:
     void SetUp() override {
         // Создаем простую модель: треугольник
         // Вместо прямого доступа к приватным полям используем публичные методы
-        EXPECT_TRUE(model.LoadModel("tests/cube.obj"));
+        EXPECT_TRUE(model.LoadModel("tests/model1.obj"));
     }
 };
 
@@ -87,7 +87,7 @@ TEST_F(ModelTest, ResetTransformations) {
     
     // Создаем эталонную модель
     Model reference;
-    EXPECT_TRUE(reference.LoadModel("tests/cube.obj"));
+    EXPECT_TRUE(reference.LoadModel("tests/model1.obj"));
     
     // Сравниваем вершины
     const auto& verts = model.vertices();

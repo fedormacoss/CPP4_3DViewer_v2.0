@@ -40,44 +40,42 @@ namespace s21
     }
 
     // Обработка строки с полигоном (f v1/vt1/vn1 v2/vt2/vn2 ...)
-    void ObjParser::ProcessFace(std::istringstream &iss, Model *model)
+void ObjParser::ProcessFace(std::istringstream &iss, Model *model)
+{
+    std::vector<unsigned int> face; // Временное хранилище индексов
+    std::string token;
+    while (iss >> token)
     {
-        std::vector<unsigned int> face; // Временное хранилище индексов
-        std::string token;
-        while (iss >> token)
+        size_t pos = token.find('/');
+        if (pos != std::string::npos)
         {
-            size_t pos = token.find('/');
-            if (pos != std::string::npos)
+            token = token.substr(0, pos);
+        }
+        try
+        {
+            int index = std::stoi(token);
+            if (index != 0)
             {
-                token = token.substr(0, pos);
-            }
-            try
-            {
-                // Исправление: используем int вместо unsigned int
-                int index = std::stoi(token);
-                if (index != 0)
-                { // Обрабатываем положительные и отрицательные индексы
-                    // Корректировка для отрицательной индексации
-                    if (index < 0)
-                    {
-                        size_t vertex_count = model->initial_vertices_.size() / 3;
-                        index = vertex_count + index + 1; // +1 так как индексы в OBJ начинаются с 1
-                    }
-                    model->indices_.push_back(abs(index) - 1);
+                if (index < 0)
+                {
+                    size_t vertex_count = model->initial_vertices().size() / 3;
+                    index = vertex_count + index + 1;
                 }
-            }
-            catch (...)
-            {
-                continue;
+                face.push_back(abs(index) - 1); // Сохраняем во временный вектор
             }
         }
-
-        // Формирование линий из полигона (каждая грань -> набор ребер)
-        for (size_t i = 0; i < face.size(); ++i)
+        catch (...)
         {
-            model->indices_.push_back(face[i]);
-            model->indices_.push_back(face[(i + 1) % face.size()]); // Замыкание контура
+            continue;
         }
     }
+
+    // Формирование линий из полигона (каждая грань -> набор ребер)
+    for (size_t i = 0; i < face.size(); ++i)
+    {
+        model->add_index(face[i]);
+        model->add_index(face[(i + 1) % face.size()]); // Замыкание контура
+    }
+}
 
 } // namespace s21
