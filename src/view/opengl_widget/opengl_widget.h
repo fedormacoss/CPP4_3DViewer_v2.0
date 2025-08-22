@@ -2,7 +2,7 @@
 #include <QOpenGLWidget>
 #include <QOpenGLFunctions>
 #include <QMouseEvent>
-#include "../../controller/controller.h" // Контроллер для доступа к данным
+#include "../../controller/controller.h" 
 
 namespace s21
 {
@@ -14,7 +14,7 @@ namespace s21
     explicit OpenGLWidget(QWidget *parent = nullptr);
     void SetController(Controller *c) { controller_ = c; } // Инъекция зависимостей
     ~OpenGLWidget() override = default;
-    void SetBackgroundColor(const QColor &color); // ✅ метод для установки цвета фона
+    void SetBackgroundColor(const QColor &color); 
 
     enum class ProjectionType
     {
@@ -39,7 +39,7 @@ namespace s21
     QPoint lastMousePosition_;                               // Для отслеживания перемещения мыши
     float rotationX = 30.0f;                                 // Угол вращения по X
     float rotationY = 45.0f;                                 // Угол вращения по Y
-    QColor background_color_ = Qt::black;                    // ✅ цвет фона
-    ProjectionType projection_type_ = ProjectionType::ORTHO; // ✅ тип проекции
+    QColor background_color_ = Qt::black;                    
+    ProjectionType projection_type_ = ProjectionType::ORTHO; 
   };
 } // namespace s21

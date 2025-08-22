@@ -32,7 +32,7 @@ class Controller {
 
 
  private:
-  Model model_;  // Экземпляр модели для хранения данных
+  Model model_;  
 };
 
 }  // namespace s21

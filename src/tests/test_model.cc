@@ -13,8 +13,6 @@ protected:
     Model model;
     
     void SetUp() override {
-        // Создаем простую модель: треугольник
-        // Вместо прямого доступа к приватным полям используем публичные методы
         EXPECT_TRUE(model.LoadModel("tests/model1.obj"));
     }
 };
@@ -29,13 +27,10 @@ TEST_F(ModelTest, LoadModelFailure) {
 }
 
 TEST_F(ModelTest, Translation) {
-    // Сохраняем исходное состояние
     std::vector<float> original = model.vertices();
     
-    // Применяем трансформацию
     model.SetTranslation(2.0f, 3.0f, 4.0f);
     
-    // Проверяем результат
     const auto& verts = model.vertices();
     EXPECT_NEAR(verts[0], original[0] + 2.0f, kEpsilon);
     EXPECT_NEAR(verts[1], original[1] + 3.0f, kEpsilon);
@@ -43,10 +38,8 @@ TEST_F(ModelTest, Translation) {
 }
 
 TEST_F(ModelTest, RotationX) {
-    // Применяем вращение
     model.SetRotation(90.0f, 0.0f, 0.0f);
     
-    // Проверяем результат для конкретной вершины
     const auto& verts = model.vertices();
     EXPECT_NEAR(verts[6], 0.0f, kEpsilon);
     EXPECT_NEAR(verts[7], 0.0f, kEpsilon);
@@ -54,10 +47,8 @@ TEST_F(ModelTest, RotationX) {
 }
 
 TEST_F(ModelTest, RotationY) {
-    // Применяем вращение
     model.SetRotation(0.0f, 90.0f, 0.0f);
     
-    // Проверяем результат для конкретной вершины
     const auto& verts = model.vertices();
     EXPECT_NEAR(verts[3], 0.0f, kEpsilon);
     EXPECT_NEAR(verts[4], 0.0f, kEpsilon);
@@ -65,31 +56,24 @@ TEST_F(ModelTest, RotationY) {
 }
 
 TEST_F(ModelTest, Scale) {
-    // Сохраняем исходное состояние
     std::vector<float> original = model.vertices();
     
-    // Применяем масштабирование
     model.SetScale(2.5f);
     
-    // Проверяем результат
     const auto& verts = model.vertices();
     EXPECT_NEAR(verts[3], original[3] * 2.5f, kEpsilon);
 }
 
 TEST_F(ModelTest, ResetTransformations) {
-    // Применяем трансформации
     model.SetTranslation(1.0f, 2.0f, 3.0f);
     model.SetRotation(45.0f, 45.0f, 45.0f);
     model.SetScale(0.5f);
     
-    // Сбрасываем трансформации
     model.ResetTransformations();
     
-    // Создаем эталонную модель
     Model reference;
     EXPECT_TRUE(reference.LoadModel("tests/model1.obj"));
     
-    // Сравниваем вершины
     const auto& verts = model.vertices();
     const auto& ref_verts = reference.vertices();
     

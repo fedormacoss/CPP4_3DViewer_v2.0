@@ -2,10 +2,10 @@
 #include <QApplication>
 
 int main(int argc, char* argv[]) {
-    QApplication app(argc, argv);  // Создание приложения Qt
+    QApplication app(argc, argv);  
     
-    s21::MainWindow mainWindow;  // Создание главного окна
-    mainWindow.show();  // Отображение окна
+    s21::MainWindow mainWindow;  
+    mainWindow.show(); 
     
-    return app.exec();  // Запуск основного цикла
+    return app.exec();  
 }

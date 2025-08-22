@@ -1,9 +1,9 @@
 #pragma once
 #include <QMainWindow>
 #include <QFileDialog>
-#include "../controller/controller.h"    // Контроллер
-#include "opengl_widget/opengl_widget.h" // Виджет OpenGL
-#include "control_panel.h"               //Новое окно
+#include "../controller/controller.h"    
+#include "opengl_widget/opengl_widget.h" 
+#include "control_panel.h"             
 
 namespace s21
 {
@@ -26,6 +26,6 @@ namespace s21
     Controller controller_;       // Экземпляр контроллера
     OpenGLWidget *opengl_widget_; // Виджет для отображения 3D
     ControlPanel *control_panel_;
-    void CreateUI(); // Инициализация интерфейса
+    void CreateUI(); 
   };
 } // namespace s21

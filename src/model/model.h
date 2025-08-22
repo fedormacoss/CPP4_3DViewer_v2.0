@@ -1,7 +1,7 @@
 #pragma once
 #include <vector>
 #include <string>
-#include "utility/obj_parser.h"  // Парсер OBJ-файлов
+#include "utility/obj_parser.h"  
 #include <cmath>
 namespace s21 {
 

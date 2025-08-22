@@ -1,7 +1,7 @@
 #include "opengl_widget.h"
 #include <cmath>
-#include <QDebug>    // Добавляем этот заголовочный файл
-#include <algorithm> // Для std::max_element
+#include <QDebug>   
+#include <algorithm> 
 #include <GL/glu.h>
 namespace s21
 {
